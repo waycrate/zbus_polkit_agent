@@ -60,9 +60,7 @@ where
             .await
     }
     async fn cancel_authentication(&self, cookie: &str) -> Result<(), Error> {
-        self.agent
-            .cancel_authentication(&self.state, cookie)
-            .await
+        self.agent.cancel_authentication(&self.state, cookie).await
     }
 }
 
