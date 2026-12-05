@@ -7,8 +7,8 @@ pub trait PolkitCore: Sync + Send {
     fn boot(&mut self) -> Self::State;
     #[allow(clippy::too_many_arguments)]
     fn authenticate<'a>(
-        &'a mut self,
-        state: &'a mut Self::State,
+        &'a self,
+        state: &'a Self::State,
         action_id: &'a str,
         message: &'a str,
         icon_name: &'a str,
@@ -18,8 +18,8 @@ pub trait PolkitCore: Sync + Send {
     ) -> impl Future<Output = Result<(), Error>> + Send;
 
     fn cancel_authentication<'a>(
-        &'a mut self,
-        state: &'a mut Self::State,
+        &'a self,
+        state: &'a Self::State,
         cookie: &'a str,
     ) -> impl Future<Output = Result<(), Error>> + Send;
 }
@@ -39,7 +39,7 @@ where
     State: 'static + Sync + Send,
 {
     async fn begin_authentication(
-        &mut self,
+        &self,
         action_id: &str,
         msg: &str,
         icon_name: &str,
@@ -49,7 +49,7 @@ where
     ) -> Result<(), Error> {
         self.agent
             .authenticate(
-                &mut self.state,
+                &self.state,
                 action_id,
                 msg,
                 icon_name,
@@ -59,9 +59,9 @@ where
             )
             .await
     }
-    async fn cancel_authentication(&mut self, cookie: &str) -> Result<(), Error> {
+    async fn cancel_authentication(&self, cookie: &str) -> Result<(), Error> {
         self.agent
-            .cancel_authentication(&mut self.state, cookie)
+            .cancel_authentication(&self.state, cookie)
             .await
     }
 }
@@ -73,8 +73,8 @@ where
     type Future: Future<Output = Result<(), Error>> + Send;
     #[allow(clippy::too_many_arguments)]
     fn authenticate(
-        &'a mut self,
-        state: &'a mut State,
+        &'a self,
+        state: &'a State,
         action_id: &'a str,
         message: &'a str,
         icon_name: &'a str,
@@ -86,7 +86,7 @@ where
 impl<'a, F, State, Fut> Authenticate<'a, State> for F
 where
     F: Fn(
-        &'a mut State,
+        &'a State,
         &'a str,
         &'a str,
         &'a str,
@@ -99,8 +99,8 @@ where
 {
     type Future = Fut;
     fn authenticate(
-        &'a mut self,
-        state: &'a mut State,
+        &'a self,
+        state: &'a State,
         action_id: &'a str,
         message: &'a str,
         icon_name: &'a str,
@@ -119,17 +119,17 @@ where
     State: 'a,
 {
     type Future: Future<Output = Result<(), Error>> + Send;
-    fn cancel_authentication(&'a self, state: &'a mut State, cookie: &'a str) -> Self::Future;
+    fn cancel_authentication(&'a self, state: &'a State, cookie: &'a str) -> Self::Future;
 }
 
 impl<'a, F, State, Fut> CancelAuthentication<'a, State> for F
 where
     Fut: Future<Output = Result<(), Error>> + Send,
-    F: Fn(&'a mut State, &'a str) -> Fut,
+    F: Fn(&'a State, &'a str) -> Fut,
     State: 'a,
 {
     type Future = Fut;
-    fn cancel_authentication(&'a self, state: &'a mut State, cookie: &'a str) -> Self::Future {
+    fn cancel_authentication(&'a self, state: &'a State, cookie: &'a str) -> Self::Future {
         self(state, cookie)
     }
 }

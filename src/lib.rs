@@ -69,8 +69,8 @@ where
         }
 
         fn authenticate<'a>(
-            &'a mut self,
-            state: &'a mut Self::State,
+            &'a self,
+            state: &'a Self::State,
             action_id: &'a str,
             message: &'a str,
             icon_name: &'a str,
@@ -84,8 +84,8 @@ where
         }
 
         fn cancel_authentication<'a>(
-            &'a mut self,
-            state: &'a mut State,
+            &'a self,
+            state: &'a State,
             cookie: &'a str,
         ) -> impl Future<Output = Result<(), Error>> + Send {
             self.cancel_authentication

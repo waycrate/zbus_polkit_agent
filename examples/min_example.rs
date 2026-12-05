@@ -16,7 +16,7 @@ struct Agent {
 }
 
 async fn authenticate(
-    _agent: &mut Agent,
+    _agent: &Agent,
     _action_id: &str,
     _msg: &str,
     _icon_name: &str,
@@ -68,7 +68,7 @@ async fn authenticate(
     Ok(())
 }
 
-async fn cancel_authentication(_agent: &mut Agent, _cookie: &str) -> Result<(), Error> {
+async fn cancel_authentication(_agent: &Agent, _cookie: &str) -> Result<(), Error> {
     Ok(())
 }
 const OBJECT_PATH: &str = "/org/waycrate/PolicyKit1/AuthenticationAgent";
