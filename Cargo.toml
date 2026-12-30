@@ -18,5 +18,5 @@ thiserror = "2.0.21"
 zbus = "6.6.0"
 
 [dev-dependencies]
-rpassword = "7.5.5"
+rpassword = "8.0.0"
 tokio = { version = "1.54.1", features = ["full"] }
